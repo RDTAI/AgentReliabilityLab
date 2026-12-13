@@ -192,3 +192,17 @@ current task evidence. They check task count, task identity, success, and inject
 fault retry metrics, rather than treating file existence as proof of a fresh run.
 Gate failure means the benchmark policy failed; individual tasks can still succeed.
 These tests do not claim report writes are atomic under process interruption.
+
+### v0.3 first increment: offline model adapter boundary
+
+`LLMAgent(transport)` implements the existing Agent interface using an injected
+callable. It passes only the instruction and observed trace, then validates one
+normalized action or structured termination. Invalid or ambiguous responses raise
+`ModelProtocolError`; provider failures remain visible to the caller. Tool
+execution and authorization remain the evaluator's responsibility.
+
+This is the provider-neutral boundary, not yet an OpenAI Responses API client.
+No SDK, credentials, or network calls are required. Provider-specific tool schemas,
+call IDs, conversation handling, budgets, and paired fault suites are subsequent
+increments. Use a fresh adapter and transport per run. Authorization instructions
+must be supplied by the caller; oracle expectations must never be included.
